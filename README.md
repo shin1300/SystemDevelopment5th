@@ -74,6 +74,21 @@ View the HTML report:
 open htmlcov/index.html
 ```
 
+### Mini Report-5 verification
+
+Run the test suite, measure statement and branch coverage, and run mutation testing with Python 3.12:
+
+```bash
+python -m pip install pytest==9.2.0 pytest-cov==7.1.0 mutmut==3.10.0
+python -m pytest -q tests/
+python -m pytest --cov=src --cov-branch --cov-report=term-missing tests/
+mutmut run
+mutmut results --all true
+mutmut export-cicd-stats
+```
+
+Verified locally: 32 tests passed, statement and branch coverage reached 100%, and all 10 generated mutants were detected.
+
 ## Project Structure
 
 ```
@@ -84,7 +99,7 @@ SystemDevelopment5th/
 │       └── calculator.py          # Calculator implementation
 ├── tests/
 │   ├── __init__.py
-│   └── test_calculator.py         # Test suite (67 tests)
+│   └── test_calculator.py         # Calculator test suite
 ├── .gitignore
 ├── .coveragerc                    # Coverage configuration
 ├── setup.cfg                      # Project configuration

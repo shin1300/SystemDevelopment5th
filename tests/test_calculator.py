@@ -3,7 +3,7 @@ Test suite for the Calculator class.
 """
 
 import pytest
-from calculator.calculator import Calculator, InvalidInputException
+from calculator.calculator import Calculator
 
 
 class TestAddition:
@@ -109,27 +109,77 @@ class TestAddition:
 
 
 class TestSubtraction:
-    """Tests for the subtract method."""
+    """Tests for subtraction, including operand order and signed numbers."""
 
-    def test_subtract_positive_numbers(self):
-        """Test subtracting positive numbers."""
-        # TODO: Implement
+    @pytest.mark.parametrize(
+        ("a", "b", "expected"),
+        [
+            pytest.param(9, 4, 5, id="positive-operands"),
+            pytest.param(4, 9, -5, id="negative-result"),
+            pytest.param(-8, -3, -5, id="negative-operands"),
+            pytest.param(8, -3, 11, id="subtract-negative"),
+            pytest.param(7, 7, 0, id="equal-operands"),
+            pytest.param(7, 0, 7, id="subtract-zero"),
+            pytest.param(5.5, 1.25, 4.25, id="fractional-operands"),
+        ],
+    )
+    def test_subtract(self, a, b, expected):
+        calc = Calculator()
+
+        result = calc.subtract(a, b)
+
+        assert result == pytest.approx(expected)
 
 
 class TestMultiplication:
-    """Tests for the multiply method."""
+    """Tests for multiplication of signed, zero, and fractional operands."""
 
-    def test_multiply_positive_numbers(self):
-        """Test multiplying positive numbers."""
-        # TODO: Implement
+    @pytest.mark.parametrize(
+        ("a", "b", "expected"),
+        [
+            pytest.param(6, 4, 24, id="positive-operands"),
+            pytest.param(-6, 4, -24, id="one-negative"),
+            pytest.param(-6, -4, 24, id="two-negatives"),
+            pytest.param(0, 4, 0, id="zero-first"),
+            pytest.param(6, 0, 0, id="zero-second"),
+            pytest.param(7, 1, 7, id="multiply-by-one"),
+            pytest.param(2.5, 1.5, 3.75, id="fractional-operands"),
+        ],
+    )
+    def test_multiply(self, a, b, expected):
+        calc = Calculator()
+
+        result = calc.multiply(a, b)
+
+        assert result == pytest.approx(expected)
 
 
 class TestDivision:
-    """Tests for the divide method."""
+    """Tests for division with valid denominators and the zero guard."""
 
-    def test_divide_positive_numbers(self):
-        """Test dividing positive numbers."""
-        # TODO: Implement
+    @pytest.mark.parametrize(
+        ("a", "b", "expected"),
+        [
+            pytest.param(12, 4, 3, id="positive-operands"),
+            pytest.param(7, 2, 3.5, id="non-integer-quotient"),
+            pytest.param(-12, 4, -3, id="negative-numerator"),
+            pytest.param(12, -4, -3, id="negative-denominator"),
+            pytest.param(-12, -4, 3, id="two-negatives"),
+            pytest.param(0, 4, 0, id="zero-numerator"),
+            pytest.param(7, 1, 7, id="divide-by-one"),
+            pytest.param(2.5, 0.5, 5, id="fractional-operands"),
+        ],
+    )
+    def test_divide(self, a, b, expected):
+        calc = Calculator()
 
+        result = calc.divide(a, b)
 
+        assert result == pytest.approx(expected)
 
+    @pytest.mark.parametrize("denominator", [0, 0.0, -0.0])
+    def test_divide_by_zero_raises_value_error(self, denominator):
+        calc = Calculator()
+
+        with pytest.raises(ValueError, match=r"^Cannot divide by zero$"):
+            calc.divide(7, denominator)
