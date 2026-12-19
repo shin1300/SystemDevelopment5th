@@ -3,7 +3,7 @@ Test suite for the Calculator class.
 """
 
 import pytest
-from calculator.calculator import Calculator
+from calculator.calculator import Calculator, InvalidInputException
 
 
 class TestAddition:
@@ -183,3 +183,49 @@ class TestDivision:
 
         with pytest.raises(ValueError, match=r"^Cannot divide by zero$"):
             calc.divide(7, denominator)
+
+
+class TestInputRange:
+    """Check both operands at and beyond the specified input limits."""
+
+    @pytest.mark.parametrize("operation", ["add", "subtract", "multiply", "divide"])
+    @pytest.mark.parametrize(
+        ("a", "b"),
+        [(1_000_001, 1), (-1_000_001, 1), (1, 1_000_001), (1, -1_000_001)],
+    )
+    def test_out_of_range_inputs(self, operation, a, b):
+        calc = Calculator()
+
+        with pytest.raises(InvalidInputException) as exc_info:
+            getattr(calc, operation)(a, b)
+
+        invalid_value = a if abs(a) > 1_000_000 else b
+        assert str(exc_info.value) == f"Input out of range: {invalid_value}"
+
+    @pytest.mark.parametrize(
+        ("operation", "a", "b", "expected"),
+        [
+            ("add", 1_000_000, 1, 1_000_001),
+            ("add", -1_000_000, 1, -999_999),
+            ("add", 1, 1_000_000, 1_000_001),
+            ("add", 1, -1_000_000, -999_999),
+            ("subtract", 1_000_000, 1, 999_999),
+            ("subtract", -1_000_000, 1, -1_000_001),
+            ("subtract", 1, 1_000_000, -999_999),
+            ("subtract", 1, -1_000_000, 1_000_001),
+            ("multiply", 1_000_000, 2, 2_000_000),
+            ("multiply", -1_000_000, 2, -2_000_000),
+            ("multiply", 2, 1_000_000, 2_000_000),
+            ("multiply", 2, -1_000_000, -2_000_000),
+            ("divide", 1_000_000, 2, 500_000),
+            ("divide", -1_000_000, 2, -500_000),
+            ("divide", 2, 1_000_000, 0.000002),
+            ("divide", 2, -1_000_000, -0.000002),
+        ],
+    )
+    def test_valid_boundary_inputs(self, operation, a, b, expected):
+        calc = Calculator()
+
+        result = getattr(calc, operation)(a, b)
+
+        assert result == pytest.approx(expected)

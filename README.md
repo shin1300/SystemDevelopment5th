@@ -1,7 +1,7 @@
 # Calculator
 
 A Python calculator implementation with comprehensive test coverage and input validation.
-This Calculator can handle the values up to 1000000 (Not implemented yet on purpose)
+This calculator accepts input values from -1000000 to 1000000, inclusive.
 
 ## Features
 
@@ -87,7 +87,7 @@ mutmut results --all true
 mutmut export-cicd-stats
 ```
 
-Verified locally: 32 tests passed, statement and branch coverage reached 100%, and all 10 generated mutants were detected.
+The input-range tests cover both operands for all four operations, including the valid limits and values immediately outside them.
 
 ## Project Structure
 
